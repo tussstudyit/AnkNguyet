@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${order.orderCode + ' - Bookstore Manager'}"></title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="content-section">
+    <div th:replace="~{fragments :: flash}"></div>
+    <a class="back-link" th:href="@{/orders}">← Tất cả đơn</a>
+    <div class="order-detail-header">
+        <div>
+            <span class="eyebrow">ĐƠN GIỮ SÁCH</span>
+            <h1 th:text="${order.orderCode}"></h1>
+            <p class="muted" th:text="${order.createdAtDisplay}"></p>
+        </div>
+        <span class="status status-large"
+              th:classappend="${'status-' + #strings.toLowerCase(order.status.name())}"
+              th:text="${order.status}"></span>
+    </div>
+
+    <div class="detail-layout">
+        <section class="table-card">
+            <div class="simple-row" th:each="item : ${order.items}">
+                <div>
+                    <strong th:text="${item.title}"></strong>
+                    <small th:text="${item.isbn}"></small>
+                </div>
+                <span th:text="${item.quantity + ' × ' + #numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT') + ' đ'}"></span>
+                <strong th:text="${#numbers.formatDecimal(item.lineTotal, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+            </div>
+            <div class="order-total">
+                <span>Tổng tạm tính</span>
+                <strong th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+            </div>
+        </section>
+
+        <aside class="pickup-card">
+            <img th:if="${order.qrToken != null}" th:src="@{/orders/{id}/qr(id=${order.id})}" alt="QR nhận sách">
+            <span class="eyebrow">MÃ NHẬN SÁCH</span>
+            <strong class="order-code" th:text="${order.orderCode}"></strong>
+            <div class="pickup-info">
+                <span>Hạn nhận</span>
+                <strong th:text="${order.reservedUntilDisplay}"></strong>
+            </div>
+            <p>Xuất trình mã hoặc QR tại quầy. Thanh toán trực tiếp sau khi nhân viên kiểm tra đơn.</p>
+            <form th:if="${order.canUserCancel()}" th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post">
+                <button class="button button-danger button-wide" type="submit">Hủy đơn giữ</button>
+            </form>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

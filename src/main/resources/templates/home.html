@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GreenBook Store</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <section class="hero">
+        <div>
+            <span class="eyebrow">GREENBOOK STORE</span>
+            <h1>Chọn sách trước.<br>Nhận sách nhanh tại cửa hàng.</h1>
+            <p>Thêm sách vào giỏ, xác nhận đơn giữ và thanh toán trực tiếp khi đến nhận.</p>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <form class="search-panel" method="get" th:action="@{/}">
+            <label>
+                <span>Tìm sách</span>
+                <input name="keyword" th:value="${keyword}" placeholder="Tên sách, tác giả hoặc ISBN">
+            </label>
+            <label>
+                <span>Thể loại</span>
+                <select name="category">
+                    <option value="">Tất cả thể loại</option>
+                    <option th:each="item : ${categories}"
+                            th:value="${item}"
+                            th:text="${item}"
+                            th:selected="${item == selectedCategory}"></option>
+                </select>
+            </label>
+            <button class="button" type="submit">Tìm kiếm</button>
+        </form>
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">DANH MỤC</span>
+                <h2>Sách đang có tại cửa hàng</h2>
+            </div>
+            <span class="muted" th:text="${books.totalElements + ' đầu sách'}"></span>
+        </div>
+
+        <div class="book-grid" th:if="${!books.empty}">
+            <article class="book-card" th:each="book : ${books.content}">
+                <a class="book-cover" th:href="@{/books/{id}(id=${book.id})}">
+                    <img th:if="${book.imageUrl != null}" th:src="${book.imageUrl}" th:alt="${book.title}">
+                    <span th:unless="${book.imageUrl != null}" th:text="${#strings.substring(book.title, 0, 1)}">B</span>
+                </a>
+                <div class="book-card-body">
+                    <span class="chip" th:text="${book.category}"></span>
+                    <h3><a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}"></a></h3>
+                    <p class="muted" th:text="${book.author}"></p>
+                    <div class="book-meta">
+                        <strong th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+                        <span th:classappend="${book.availableQuantity > 0 ? 'in-stock' : 'out-stock'}"
+                              th:text="${book.availableQuantity > 0 ? 'Còn ' + book.availableQuantity : 'Hết hàng'}"></span>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="empty-state" th:if="${books.empty}">
+            <h3>Không tìm thấy sách phù hợp</h3>
+            <p>Thử thay đổi từ khóa hoặc chọn thể loại khác.</p>
+        </div>
+
+        <nav class="pagination" th:if="${books.totalPages > 1}">
+            <a th:if="${books.hasPrevious()}"
+               th:href="@{/(keyword=${keyword},category=${selectedCategory},page=${books.number - 1})}">Trước</a>
+            <span th:text="${'Trang ' + (books.number + 1) + ' / ' + books.totalPages}"></span>
+            <a th:if="${books.hasNext()}"
+               th:href="@{/(keyword=${keyword},category=${selectedCategory},page=${books.number + 1})}">Sau</a>
+        </nav>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

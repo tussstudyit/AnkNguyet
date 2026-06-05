@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Thông tin sách - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="admin-page">
+<header th:replace="~{fragments :: header}"></header>
+<main class="admin-shell narrow-shell">
+    <a class="back-link" th:href="@{/admin/books}">← Danh sách sách</a>
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">KHO SÁCH</span>
+            <h1 th:text="${bookId == null ? 'Thêm sách mới' : 'Chỉnh sửa sách'}"></h1>
+        </div>
+    </div>
+    <section class="form-card">
+        <form class="stack-form" th:action="@{/admin/books/save}" th:object="${bookForm}" method="post"
+              enctype="multipart/form-data">
+            <input type="hidden" name="id" th:value="${bookId}">
+            <input type="hidden" th:field="*{imageUrl}">
+            <div class="alert error" th:if="${#fields.hasGlobalErrors()}"
+                 th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+            <div class="form-grid">
+                <label>
+                    <span>ISBN</span>
+                    <input th:field="*{isbn}" required>
+                    <small class="field-error" th:errors="*{isbn}"></small>
+                </label>
+                <label>
+                    <span>Tên sách</span>
+                    <input th:field="*{title}" required>
+                    <small class="field-error" th:errors="*{title}"></small>
+                </label>
+            </div>
+            <div class="form-grid">
+                <label>
+                    <span>Tác giả</span>
+                    <input th:field="*{author}" required>
+                </label>
+                <label>
+                    <span>Thể loại</span>
+                    <input th:field="*{category}" required>
+                </label>
+            </div>
+            <label>
+                <span>Nhà xuất bản</span>
+                <input th:field="*{publisher}">
+            </label>
+            <label>
+                <span>Mô tả</span>
+                <textarea rows="5" th:field="*{description}"></textarea>
+            </label>
+            <div class="cover-upload-grid">
+                <div class="cover-preview" id="coverPreview">
+                    <img th:if="${bookForm.imageUrl != null and !#strings.isEmpty(bookForm.imageUrl)}"
+                         th:src="${bookForm.imageUrl}" alt="Ảnh bìa hiện tại">
+                    <span th:unless="${bookForm.imageUrl != null and !#strings.isEmpty(bookForm.imageUrl)}">Ảnh bìa</span>
+                </div>
+                <label class="cover-upload-control">
+                    <span>Ảnh bìa</span>
+                    <input id="coverImageInput" type="file" name="coverImage" accept="image/png,image/jpeg">
+                    <small class="muted">JPG/PNG, tối đa 5MB.</small>
+                </label>
+            </div>
+            <div class="form-grid">
+                <label>
+                    <span>Giá bán</span>
+                    <input type="number" min="0" step="1000" th:field="*{price}" required>
+                    <small class="field-error" th:errors="*{price}"></small>
+                </label>
+                <label>
+                    <span>Tồn thực tế</span>
+                    <input type="number" min="0" th:field="*{stockOnHand}" required>
+                    <small class="field-error" th:errors="*{stockOnHand}"></small>
+                </label>
+            </div>
+            <label class="checkbox-label">
+                <input type="checkbox" th:field="*{active}">
+                <span>Đang kinh doanh</span>
+            </label>
+            <button class="button button-wide" type="submit">Lưu sách</button>
+        </form>
+    </section>
+</main>
+<script>
+    const coverInput = document.getElementById('coverImageInput');
+    const coverPreview = document.getElementById('coverPreview');
+    coverInput?.addEventListener('change', () => {
+        const file = coverInput.files?.[0];
+        if (!file) {
+            return;
+        }
+        const imageUrl = URL.createObjectURL(file);
+        coverPreview.innerHTML = '';
+        const image = document.createElement('img');
+        image.src = imageUrl;
+        image.alt = 'Ảnh bìa đã chọn';
+        image.onload = () => URL.revokeObjectURL(imageUrl);
+        coverPreview.appendChild(image);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>POS - Bookstore Manager</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="admin-page">
+<header th:replace="~{fragments :: header}"></header>
+<main class="admin-shell narrow-shell">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">POS</span>
+            <h1>Bán sách trực tiếp</h1>
+        </div>
+    </div>
+    <section class="form-card">
+        <form class="stack-form" th:action="@{/admin/pos}" th:object="${posSaleForm}" method="post">
+            <div class="alert error" th:if="${#fields.hasGlobalErrors()}"
+                 th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+            <label>
+                <span>Sách</span>
+                <select th:field="*{bookId}" required>
+                    <option value="">Chọn sách</option>
+                    <option th:each="book : ${books}" th:value="${book.id}"
+                            th:text="${book.isbn + ' · ' + book.title + ' · còn ' + book.availableQuantity}"></option>
+                </select>
+                <small class="field-error" th:errors="*{bookId}"></small>
+            </label>
+            <label>
+                <span>Số lượng</span>
+                <input type="number" min="1" th:field="*{quantity}" required>
+                <small class="field-error" th:errors="*{quantity}"></small>
+            </label>
+            <label>
+                <span>Phương thức thanh toán</span>
+                <select th:field="*{method}">
+                    <option th:each="method : ${paymentMethods}" th:value="${method}" th:text="${method}"></option>
+                </select>
+            </label>
+            <label>
+                <span>Mã tham chiếu</span>
+                <input th:field="*{referenceCode}" placeholder="Không bắt buộc với tiền mặt">
+            </label>
+            <button class="button button-wide" type="submit">Hoàn tất bán hàng</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

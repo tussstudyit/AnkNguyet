@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng ký - Bookstore Manager</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-page">
+<header th:replace="~{fragments :: header}"></header>
+<main class="auth-shell">
+    <section class="auth-card auth-card-large">
+        <span class="eyebrow">TÀI KHOẢN KHÁCH HÀNG</span>
+        <h1>Tạo tài khoản</h1>
+        <p class="muted">Dùng tài khoản để đặt giữ và theo dõi sách của bạn.</p>
+        <form class="stack-form" th:action="@{/register}" th:object="${registrationForm}" method="post">
+            <div class="alert error" th:if="${#fields.hasGlobalErrors()}"
+                 th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+            <label>
+                <span>Họ và tên</span>
+                <input th:field="*{fullName}" autocomplete="name" required>
+                <small class="field-error" th:errors="*{fullName}"></small>
+            </label>
+            <div class="form-grid">
+                <label>
+                    <span>Email</span>
+                    <input type="email" th:field="*{email}" autocomplete="email" required>
+                    <small class="field-error" th:errors="*{email}"></small>
+                </label>
+                <label>
+                    <span>Số điện thoại</span>
+                    <input th:field="*{phone}" autocomplete="tel">
+                    <small class="field-error" th:errors="*{phone}"></small>
+                </label>
+            </div>
+            <div class="form-grid">
+                <label>
+                    <span>Mật khẩu</span>
+                    <input type="password" th:field="*{password}" autocomplete="new-password" required>
+                    <small class="field-error" th:errors="*{password}"></small>
+                </label>
+                <label>
+                    <span>Xác nhận mật khẩu</span>
+                    <input type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                    <small class="field-error" th:errors="*{confirmPassword}"></small>
+                </label>
+            </div>
+            <button class="button button-wide" type="submit">Tạo tài khoản</button>
+        </form>
+        <p class="auth-switch">Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a></p>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giỏ hàng - Bookstore Manager</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="content-section">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">GIỎ HÀNG</span>
+            <h1>Sách bạn muốn giữ</h1>
+        </div>
+        <a class="button button-secondary" th:href="@{/}">Chọn thêm sách</a>
+    </div>
+
+    <div class="empty-state" th:if="${cart.empty}">
+        <h3>Giỏ hàng đang trống</h3>
+        <p>Chọn sách trước khi xác nhận đơn giữ.</p>
+        <a class="button" th:href="@{/}">Xem danh sách sách</a>
+    </div>
+
+    <div class="cart-layout" th:unless="${cart.empty}">
+        <section class="table-card">
+            <div class="cart-row cart-header">
+                <span>Sách</span><span>Đơn giá</span><span>Số lượng</span><span>Thành tiền</span><span></span>
+            </div>
+            <div class="cart-row" th:each="item : ${cart.items}">
+                <div>
+                    <strong th:text="${item.title}"></strong>
+                    <small th:text="${item.author + ' · ' + item.isbn}"></small>
+                </div>
+                <span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT') + ' đ'}"></span>
+                <form class="inline-form" th:action="@{/cart/{id}/update(id=${item.id})}" method="post">
+                    <input class="quantity-input" type="number" name="quantity"
+                           min="0" th:max="${item.availableQuantity}" th:value="${item.quantity}">
+                    <button class="button button-small button-secondary" type="submit">Lưu</button>
+                </form>
+                <strong th:text="${#numbers.formatDecimal(item.lineTotal, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+                <form th:action="@{/cart/{id}/remove(id=${item.id})}" method="post">
+                    <button class="danger-link" type="submit">Xóa</button>
+                </form>
+            </div>
+        </section>
+
+        <aside class="summary-card">
+            <h2>Xác nhận đặt giữ</h2>
+            <div class="summary-line">
+                <span>Số lượng</span>
+                <strong th:text="${cart.totalQuantity}"></strong>
+            </div>
+            <div class="summary-line total">
+                <span>Tạm tính</span>
+                <strong th:text="${#numbers.formatDecimal(cart.totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+            </div>
+            <div class="notice">
+                Bạn chưa cần thanh toán. Cửa hàng sẽ giữ sách sau khi xác nhận.
+            </div>
+            <form th:action="@{/cart/confirm}" method="post">
+                <button class="button button-wide" type="submit">Xác nhận đơn giữ</button>
+            </form>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

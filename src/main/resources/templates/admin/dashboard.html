@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Dashboard - Bookstore Manager</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="admin-page">
+<header th:replace="~{fragments :: header}"></header>
+<main class="admin-shell">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">ADMIN</span>
+            <h1>Tổng quan cửa hàng</h1>
+        </div>
+        <div class="action-group">
+            <a class="button button-secondary" th:href="@{/admin/books}">Quản lý sách</a>
+            <a class="button" th:href="@{/admin/pos}">Mở POS</a>
+        </div>
+    </div>
+
+    <section class="metric-grid">
+        <article class="metric-card">
+            <span>Đơn chờ chuẩn bị</span>
+            <strong th:text="${dashboard.confirmedOrders}"></strong>
+        </article>
+        <article class="metric-card">
+            <span>Đơn chờ khách nhận</span>
+            <strong th:text="${dashboard.readyOrders}"></strong>
+        </article>
+        <article class="metric-card">
+            <span>Sách tồn thấp</span>
+            <strong th:text="${dashboard.lowStockBooks}"></strong>
+        </article>
+        <article class="metric-card accent">
+            <span>Doanh thu hôm nay</span>
+            <strong th:text="${#numbers.formatDecimal(dashboard.todayRevenue, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+        </article>
+    </section>
+
+    <section class="admin-panel">
+        <div class="panel-heading">
+            <h2>Đơn gần đây</h2>
+            <a th:href="@{/admin/orders}">Xem tất cả</a>
+        </div>
+        <div class="data-table">
+            <div class="data-row data-head">
+                <span>Mã đơn</span><span>Khách hàng</span><span>Trạng thái</span><span>Tổng tiền</span>
+            </div>
+            <a class="data-row" th:each="order : ${recentOrders}"
+               th:href="@{/admin/orders/{id}(id=${order.id})}">
+                <strong th:text="${order.orderCode}"></strong>
+                <span th:text="${order.customerName}"></span>
+                <span class="status"
+                      th:classappend="${'status-' + #strings.toLowerCase(order.status.name())}"
+                      th:text="${order.status}"></span>
+                <strong th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+            </a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

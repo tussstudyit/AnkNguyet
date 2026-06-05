@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header">
+    <nav class="topbar">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">
+                <img class="brand-logo" th:src="@{/images/logo/book.png}" alt="">
+            </span>
+            <span>GreenBook Store</span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/}">Sách</a>
+            <th:block th:if="${navUser == null}">
+                <a th:href="@{/login}">Đăng nhập</a>
+                <a class="button button-small" th:href="@{/register}">Đăng ký</a>
+            </th:block>
+            <th:block th:if="${navUser != null and !navUser.admin}">
+                <a th:href="@{/orders}">Đơn của tôi</a>
+                <a class="cart-link" th:href="@{/cart}">
+                    Giỏ hàng <span class="count" th:text="${cartCount}">0</span>
+                </a>
+            </th:block>
+            <th:block th:if="${navUser != null and navUser.admin}">
+                <a th:href="@{/admin}">Dashboard</a>
+                <a th:href="@{/admin/orders}">Đơn giữ</a>
+                <a th:href="@{/admin/pos}">POS</a>
+            </th:block>
+            <form th:if="${navUser != null}" th:action="@{/logout}" method="post">
+                <button class="link-button" type="submit">Đăng xuất</button>
+            </form>
+        </div>
+    </nav>
+</header>
+
+<div th:fragment="flash" class="flash-wrap">
+    <div class="alert success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <div class="footer-inner">
+        <span>📖 GreenBook Store</span>
+        <span>Mở từng trang sách - Chạm tới tương lai</span>
+        <span>© 2026 All Rights Reserved.</span>
+    </div>
+</footer>
+</body>
+</html>

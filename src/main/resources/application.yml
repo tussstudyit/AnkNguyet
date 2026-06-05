@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: bookstore-manager
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:3306/bookstore_manager?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: Asia/Bangkok
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/bookstore_manager.sql
+      continue-on-error: false
+  thymeleaf:
+    cache: false
+  servlet:
+    multipart:
+      max-file-size: ${MAX_UPLOAD_FILE_SIZE:5MB}
+      max-request-size: ${MAX_UPLOAD_REQUEST_SIZE:6MB}
+  web:
+    resources:
+      cache:
+        period: 0
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+bookstore:
+  reservation:
+    duration-hours: ${RESERVATION_DURATION_HOURS:48}
+  storage:
+    book-cover-dir: ${BOOK_COVER_UPLOAD_DIR:src/main/resources/static/images/book-covers}
+  bootstrap:
+    enabled: ${ADMIN_BOOTSTRAP_ENABLED:true}
+    admin-email: ${ADMIN_EMAIL:admin@bookstore.local}
+    admin-password: ${ADMIN_PASSWORD:Admin@123}
+    admin-name: ${ADMIN_NAME:Bookstore Admin}

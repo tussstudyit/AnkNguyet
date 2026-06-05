@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Audit log - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="admin-page">
+<header th:replace="~{fragments :: header}"></header>
+<main class="admin-shell">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">HỆ THỐNG</span>
+            <h1>Nhật ký thao tác</h1>
+        </div>
+    </div>
+    <section class="admin-panel">
+        <div class="data-table audit-table">
+            <div class="data-row data-head">
+                <span>Thời gian</span><span>Người thực hiện</span><span>Hành động</span><span>Đối tượng</span><span>Chi tiết</span>
+            </div>
+            <div class="data-row" th:each="log : ${logs}">
+                <span th:text="${log.createdAtDisplay}"></span>
+                <span th:text="${log.actorEmail}"></span>
+                <strong th:text="${log.action}"></strong>
+                <span th:text="${log.entityType + ' #' + (log.entityId ?: '-')}"></span>
+                <span th:text="${log.details ?: '-'}"></span>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
