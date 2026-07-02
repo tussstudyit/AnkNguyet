@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:bookstore;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  sql:
+    init:
+      mode: never
+  thymeleaf:
+    cache: false
+
+bookstore:
+  reservation:
+    duration-hours: 48
+  bootstrap:
+    enabled: false
+    admin-email: admin@test.local
+    admin-password: Admin@123
+    admin-name: Test Admin

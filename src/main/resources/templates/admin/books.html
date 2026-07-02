@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý sách - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="admin-page">
+<header th:replace="~{fragments :: header}"></header>
+<main class="admin-shell">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">KHO SÁCH</span>
+            <h1>Danh mục và tồn kho</h1>
+        </div>
+        <a class="button" th:href="@{/admin/books/new}">Thêm sách</a>
+    </div>
+    <section class="admin-panel">
+        <div class="data-table books-table">
+            <div class="data-row data-head">
+                <span>ISBN</span><span>Tên sách</span><span>Giá</span><span>Tồn thực</span><span>Đang giữ</span><span>Khả dụng</span><span></span>
+            </div>
+            <div class="data-row" th:each="book : ${books}">
+                <span th:text="${book.isbn}"></span>
+                <div>
+                    <strong th:text="${book.title}"></strong>
+                    <small th:text="${book.author + ' · ' + book.category}"></small>
+                </div>
+                <strong th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+                <span th:text="${book.stockOnHand}"></span>
+                <span th:text="${book.stockReserved}"></span>
+                <span th:classappend="${book.availableQuantity <= 5 ? 'low-stock' : ''}"
+                      th:text="${book.availableQuantity}"></span>
+                <a th:href="@{/admin/books/{id}/edit(id=${book.id})}">Chỉnh sửa</a>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

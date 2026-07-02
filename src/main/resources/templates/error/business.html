@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Không thể xử lý - Bookstore Manager</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="auth-shell">
+    <section class="auth-card">
+        <span class="eyebrow">KHÔNG THỂ XỬ LÝ</span>
+        <h1>Yêu cầu chưa hoàn tất</h1>
+        <p th:text="${message}"></p>
+        <a class="button button-wide" href="javascript:history.back()">Quay lại</a>
+    </section>
+</main>
+</body>
+</html>

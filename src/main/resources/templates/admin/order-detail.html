@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${order.orderCode + ' - Admin'}"></title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="admin-page">
+<header th:replace="~{fragments :: header}"></header>
+<main class="admin-shell">
+    <div th:replace="~{fragments :: flash}"></div>
+    <a class="back-link" th:href="@{/admin/orders}">← Danh sách đơn</a>
+    <div class="order-detail-header">
+        <div>
+            <span class="eyebrow" th:text="${order.orderSource}"></span>
+            <h1 th:text="${order.orderCode}"></h1>
+            <p class="muted" th:text="${order.customerName + ' · ' + (order.customerPhone ?: order.customerEmail ?: 'Khách lẻ')}"></p>
+        </div>
+        <span class="status status-large"
+              th:classappend="${'status-' + #strings.toLowerCase(order.status.name())}"
+              th:text="${order.status}"></span>
+    </div>
+
+    <div class="detail-layout">
+        <section>
+            <div class="table-card">
+                <div class="simple-row" th:each="item : ${order.items}">
+                    <div>
+                        <strong th:text="${item.title}"></strong>
+                        <small th:text="${item.isbn}"></small>
+                    </div>
+                    <span th:text="${item.quantity + ' × ' + #numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT') + ' đ'}"></span>
+                    <strong th:text="${#numbers.formatDecimal(item.lineTotal, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+                </div>
+                <div class="order-total">
+                    <span>Tổng thanh toán</span>
+                    <strong th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+                </div>
+            </div>
+
+            <div class="admin-actions">
+                <form th:if="${order.canAdminMarkReady()}"
+                      th:action="@{/admin/orders/{id}/ready(id=${order.id})}" method="post">
+                    <button class="button" type="submit">Đánh dấu sẵn sàng nhận</button>
+                </form>
+                <form th:if="${order.status.name() == 'CONFIRMED' or order.status.name() == 'READY_FOR_PICKUP'}"
+                      class="inline-form" th:action="@{/admin/orders/{id}/cancel(id=${order.id})}" method="post">
+                    <input name="reason" placeholder="Lý do hủy">
+                    <button class="button button-danger" type="submit">Hủy đơn</button>
+                </form>
+            </div>
+        </section>
+
+        <aside class="pickup-card admin-payment-card">
+            <img th:if="${order.qrToken != null}" th:src="@{/orders/{id}/qr(id=${order.id})}" alt="QR đơn hàng">
+            <span class="eyebrow">THANH TOÁN TẠI QUẦY</span>
+            <div class="pickup-info">
+                <span>Trạng thái tiền</span>
+                <strong th:text="${order.paymentStatus}"></strong>
+            </div>
+            <div class="pickup-info" th:if="${order.reservedUntil != null}">
+                <span>Hạn giữ</span>
+                <strong th:text="${order.reservedUntilDisplay}"></strong>
+            </div>
+            <form class="stack-form compact" th:if="${order.canAdminComplete()}"
+                  th:action="@{/admin/orders/{id}/complete(id=${order.id})}"
+                  th:object="${paymentForm}" method="post">
+                <label>
+                    <span>Phương thức</span>
+                    <select th:field="*{method}">
+                        <option th:each="method : ${paymentMethods}" th:value="${method}" th:text="${method}"></option>
+                    </select>
+                </label>
+                <label>
+                    <span>Mã tham chiếu (nếu có)</span>
+                    <input th:field="*{referenceCode}" placeholder="Mã giao dịch">
+                </label>
+                <button class="button button-wide" type="submit">Xác nhận đã thu tiền</button>
+            </form>
+            <p th:if="${order.status.name() == 'COMPLETED'}">Đơn đã thanh toán và bàn giao thành công.</p>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

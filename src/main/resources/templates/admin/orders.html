@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đơn giữ sách - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="admin-page">
+<header th:replace="~{fragments :: header}"></header>
+<main class="admin-shell">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">ADMIN</span>
+            <h1>Đơn hàng và đơn giữ</h1>
+        </div>
+    </div>
+
+    <form class="lookup-panel" method="get" th:action="@{/admin/orders}">
+        <label>
+            <span>Quét QR hoặc nhập mã đơn</span>
+            <input name="q" th:value="${query}" placeholder="BKM-... hoặc QR token" autofocus>
+        </label>
+        <button class="button" type="submit">Tra cứu</button>
+    </form>
+    <div class="alert error" th:if="${lookupError}" th:text="${lookupError}"></div>
+    <a class="lookup-result" th:if="${foundOrder != null}"
+       th:href="@{/admin/orders/{id}(id=${foundOrder.id})}">
+        <div>
+            <span>Tìm thấy đơn</span>
+            <strong th:text="${foundOrder.orderCode}"></strong>
+        </div>
+        <div>
+            <span th:text="${foundOrder.customerName}"></span>
+            <span class="status"
+                  th:classappend="${'status-' + #strings.toLowerCase(foundOrder.status.name())}"
+                  th:text="${foundOrder.status}"></span>
+        </div>
+    </a>
+
+    <section class="admin-panel">
+        <div class="data-table orders-table">
+            <div class="data-row data-head">
+                <span>Mã đơn</span><span>Khách hàng</span><span>Nguồn</span><span>Trạng thái</span><span>Ngày tạo</span><span>Tổng</span>
+            </div>
+            <a class="data-row" th:each="order : ${orders}"
+               th:href="@{/admin/orders/{id}(id=${order.id})}">
+                <strong th:text="${order.orderCode}"></strong>
+                <span th:text="${order.customerName}"></span>
+                <span th:text="${order.orderSource}"></span>
+                <span class="status"
+                      th:classappend="${'status-' + #strings.toLowerCase(order.status.name())}"
+                      th:text="${order.status}"></span>
+                <span th:text="${order.createdAtShortDisplay}"></span>
+                <strong th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+            </a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

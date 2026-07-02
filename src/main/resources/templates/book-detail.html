@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${book.title + ' - Bookstore Manager'}"></title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="content-section">
+    <div th:replace="~{fragments :: flash}"></div>
+    <a class="back-link" th:href="@{/}">← Trở lại danh sách</a>
+    <section class="book-detail">
+        <div class="detail-cover">
+            <img th:if="${book.imageUrl != null}" th:src="${book.imageUrl}" th:alt="${book.title}">
+            <span th:unless="${book.imageUrl != null}" th:text="${#strings.substring(book.title, 0, 1)}"></span>
+        </div>
+        <div class="detail-content">
+            <span class="chip" th:text="${book.category}"></span>
+            <h1 th:text="${book.title}"></h1>
+            <p class="lead" th:text="${book.author}"></p>
+            <dl class="book-facts">
+                <div><dt>ISBN</dt><dd th:text="${book.isbn}"></dd></div>
+                <div><dt>Nhà xuất bản</dt><dd th:text="${book.publisher ?: 'Đang cập nhật'}"></dd></div>
+                <div><dt>Tồn khả dụng</dt><dd th:text="${book.availableQuantity}"></dd></div>
+            </dl>
+            <p class="description" th:text="${book.description ?: 'Thông tin mô tả đang được cập nhật.'}"></p>
+            <div class="purchase-panel">
+                <strong class="price"
+                        th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+                <form th:if="${navUser != null and !navUser.admin and book.availableQuantity > 0}"
+                      th:action="@{/cart/add/{id}(id=${book.id})}" method="post">
+                    <input class="quantity-input" type="number" name="quantity" value="1"
+                           min="1" th:max="${book.availableQuantity}">
+                    <button class="button" type="submit">Thêm vào giỏ</button>
+                </form>
+                <a class="button" th:if="${navUser == null and book.availableQuantity > 0}"
+                   th:href="@{/login}">Đăng nhập để đặt giữ</a>
+                <a class="button button-secondary" th:if="${navUser != null and navUser.admin}"
+                   th:href="@{/admin/books/{id}/edit(id=${book.id})}">Chỉnh sửa sách</a>
+                <span class="out-stock" th:if="${book.availableQuantity <= 0}">Sách đang hết hàng</span>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
